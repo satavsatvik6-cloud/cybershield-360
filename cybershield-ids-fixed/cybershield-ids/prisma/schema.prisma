@@ -1,0 +1,119 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  ANALYST
+  USER
+}
+
+enum Severity {
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+}
+
+enum AlertStatus {
+  NEW
+  ACKNOWLEDGED
+  INVESTIGATING
+  RESOLVED
+}
+
+enum IncidentStatus {
+  NEW
+  INVESTIGATING
+  CONTAINED
+  RESOLVED
+}
+
+model User {
+  id           String     @id @default(cuid())
+  name         String
+  email        String     @unique
+  passwordHash String
+  role         Role       @default(USER)
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+  incidents    Incident[] @relation("AssignedIncidents")
+}
+
+model Device {
+  id         String   @id @default(cuid())
+  hostname   String
+  ipAddress  String
+  deviceType String
+  status     String   @default("ONLINE")
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+}
+
+model Alert {
+  id              String       @id @default(cuid())
+  attackType      String
+  sourceIp        String
+  destinationIp   String
+  severity        Severity
+  protocol        String
+  description     String
+  detectionReason String
+  riskScore       Int
+  status          AlertStatus  @default(NEW)
+  timestamp       DateTime     @default(now())
+  incident        Incident?
+  logs            Log[]
+}
+
+model AttackEvent {
+  id         String   @id @default(cuid())
+  attackType String
+  source     String
+  target     String
+  protocol   String
+  severity   Severity
+  status     String   @default("DETECTED")
+  timestamp  DateTime @default(now())
+}
+
+model HoneypotSession {
+  id                   String   @id @default(cuid())
+  service              String
+  sourceIp             String
+  eventType            String
+  sessionDuration      Int
+  attackClassification String
+  severity             Severity
+  timestamp            DateTime @default(now())
+}
+
+model Incident {
+  id           String         @id @default(cuid())
+  alertId      String         @unique
+  title        String
+  status       IncidentStatus @default(NEW)
+  assignedToId String?
+  resolution   String?
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+
+  alert        Alert          @relation(fields: [alertId], references: [id])
+  assignedTo   User?          @relation("AssignedIncidents", fields: [assignedToId], references: [id])
+}
+
+model Log {
+  id        String    @id @default(cuid())
+  eventType String
+  message   String
+  sourceIp  String?
+  severity  Severity?
+  timestamp DateTime  @default(now())
+  alertId   String?
+  alert     Alert?    @relation(fields: [alertId], references: [id])
+}

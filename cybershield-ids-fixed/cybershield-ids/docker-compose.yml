@@ -1,0 +1,20 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: cybershield-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: cybershield
+      POSTGRES_PASSWORD: cybershield_dev_password
+      POSTGRES_DB: cybershield
+    ports:
+      - "5432:5432"
+    volumes:
+      - cybershield_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U cybershield -d cybershield"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+volumes:
+  cybershield_pgdata:

@@ -1,0 +1,1 @@
+import {NextResponse} from 'next/server';import {prisma} from '@/lib/prisma';export async function GET(){try{return NextResponse.json(await prisma.alert.findMany({orderBy:{timestamp:'desc'},take:100}))}catch{return NextResponse.json([])}}

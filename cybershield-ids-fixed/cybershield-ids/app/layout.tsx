@@ -1,0 +1,6 @@
+import './globals.css';
+import Link from 'next/link';
+import { Shield, LayoutDashboard, Crosshair, Bell, Siren, Network, Bug, FileText, Brain, Settings } from 'lucide-react';
+export const metadata={title:'CyberShield IDS — SOC Monitoring',description:'Interactive intrusion detection and SOC monitoring platform.'};
+const nav=[['/','Dashboard',LayoutDashboard],['/simulate','Attack Simulator',Crosshair],['/alerts','Alerts',Bell],['/incidents','Incidents',Siren],['/network','Network Map',Network],['/honeypot','Honeypot',Bug],['/logs','Security Logs',FileText],['/threat-analysis','Threat Analysis',Brain],['/admin','Admin Panel',Settings]] as const;
+export default function RootLayout({children}:{children:React.ReactNode}){return <html lang="en"><body><div className="shell"><aside className="sidebar"><div className="brand"><span className="brand-dot"/>CyberShield IDS</div><div className="eyebrow" style={{marginBottom:8}}>SOC CONSOLE</div><nav className="nav">{nav.map(([href,label,Icon])=><Link href={href} key={href}><Icon size={15} style={{verticalAlign:'middle',marginRight:9}}/>{label}</Link>)}</nav><div className="footer">Educational simulation platform<br/>Detect. Analyze. Respond.</div></aside><main className="main">{children}</main></div></body></html>}
